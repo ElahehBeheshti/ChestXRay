@@ -1,77 +1,32 @@
-# Chest X-Ray Classification with Traditional ML & ResNet
+# Chest X-Ray Classification with Traditional ML and ResNet50
 
-A comprehensive pipeline for classifying Pneumonia vs. Normal chest X-ray images using both traditional machine learning (FOS & LBP features + XGBoost, SVM, RF) and transfer learning (ResNet50).
+Academic exploratory project studying binary classification of normal and pneumonia chest X-rays. This is not a clinical diagnostic system.
 
-## Table of Contents
-1. [Project Overview](#project-overview)
-2. [Data](#data)
-3. [Methods](#methods)
-4. [Installation and Setup](#installation-and-setup)
-5. [Usage](#usage)
-6. [Results](#results)
+## Notebook and data
 
-
-
-
----
-
-## Project Overview
-In this project, we explore a complete pipeline for chest X-ray image classification:
-- **Data Preprocessing**: Addressing imbalance, augmenting images, applying CLAHE.
-- **Feature Extraction**: Using FOS (First-Order Statistics) and LBP.
-- **Modeling**: Training SVM, RandomForest, XGBoost, an ensemble model, and fine-tuning with PCA & RandomizedSearchCV.
-- **Deep Learning**: Transfer learning with ResNet50.
-- **Evaluation**: Classification reports, confusion matrices, threshold tuning, and misclassification analysis.
-
-The primary goal is to accurately detect pneumonia from chest X-ray images.
-
-## Data
-- **Dataset Source**: [Kaggle Chest X-Ray Dataset](<link-here>) or a local hospital dataset (depending on your source).
-- **Structure**: 
-  - `train/` : 4517 NORMAL, 3875 PNEUMONIA (after augmentation)
-  - `test/` : 234 NORMAL, 390 PNEUMONIA
-  - `val/`  : 8 NORMAL, 8 PNEUMONIA
-- **Imbalance**: Original dataset was imbalanced. Additional NORMAL images were augmented to improve balance.
-
-> **Important**: Only a small subset of the data (or none at all) is in this repo. Instructions to obtain the full dataset are [here](docs/dataset_instructions.md).
+- [DMfinal_ChestXray.ipynb](DMfinal_ChestXray.ipynb) contains the original experiment and saved results.
+- The original notebook references Google Drive folders named `Chest-Xray/train`, `val`, and `test`. The dataset is not bundled in this repository; the exact original dataset edition and provenance have not been independently confirmed.
+- The notebook documents 5,216 original training images (1,341 normal, 3,875 pneumonia), 16 validation images, and 624 original test images (234 normal, 390 pneumonia). The classical experiment uses a different random 80/20 split of 5,856 images.
 
 ## Methods
-### 1. Data Preprocessing
-- **CLAHE** for contrast enhancement.
-- **Resizing** all images to 128x128 (for classical ML) or 224x224 (for ResNet).
-- **Data Augmentation** with `ImageDataGenerator` (random rotations, shifts, flips).
 
-### 2. Feature Extraction (Classical ML)
-- **FOS**: Mean, standard deviation.
-- **LBP**: Local Binary Patterns with 8 points, radius=1.
+- Preprocessing: resizing, contrast enhancement (CLAHE), and image augmentation.
+- Classical features: first-order statistics (mean and standard deviation) and local binary patterns.
+- Classical models: SVM, random forest, XGBoost and weighted soft-voting ensemble; feature-space SMOTE and hyperparameter tuning with RandomizedSearchCV.
+- Deep learning: ImageNet-pretrained ResNet50 transfer learning with a binary classification head.
 
-### 3. Addressing Class Imbalance
-- Augmentation of NORMAL images.
-- **SMOTE** to oversample minority class in the feature space.
+## Saved notebook results
 
-### 4. Model Training
-- **Classical Models**: SVC, RandomForest, XGBoost.
-  - Ensemble model (VotingClassifier) with higher weight on XGBoost.
-  - Hyperparameter tuning with `RandomizedSearchCV`.
-- **Deep Learning (ResNet50)**:
-  - Transfer learning from ImageNet.
-  - Freeze base layers, train custom head for binary classification.
-  - Early stopping & checkpointing.
+| Model | Rounded accuracy | Evaluation images |
+| --- | ---: | ---: |
+| Tuned XGBoost | 86% | 1,172 |
+| Voting ensemble | 87% | 1,172 |
+| ResNet50 | 79% | 624 |
 
-### 5. Evaluation
-- **Metrics**: Precision, Recall, F1-score, Accuracy.
-- **Threshold Tuning** to adjust trade-off between sensitivity (recall) and specificity.
-- **Confusion Matrices** & misclassification analysis.
+The classical models and ResNet50 use different experimental splits. These numbers are not a controlled head-to-head model comparison. No claim is made that one approach outperforms the other. The notebook's 97% full-dataset evaluation includes training examples and is **not** an independent test result.
 
+## Reproduction and limitations
 
-   git clone https://github.com/your-username/chest-xray-classification.git
-   cd chest-xray-classification
+Clone the [repository](https://github.com/ElahehBeheshti/ChestXRay), open the notebook in Jupyter or Colab, and supply the original dataset in the documented folder structure. Dependencies include NumPy, OpenCV, scikit-image, scikit-learn, imbalanced-learn, XGBoost, TensorFlow, Matplotlib and Seaborn. The dataset is not included; exact reproduction requires the original data and environment.
 
-
-Results
-
-Best Classical Model: Fine-tuned XGBoost achieved ~86% accuracy on test set (F1 = 0.90 for Pneumonia).
-Ensemble: Soft-voting ensemble slightly boosted performance to 87%.
-ResNet50: ~78–82% accuracy, though further fine-tuning may improve results.
-<img width="815" alt="image" src="https://github.com/user-attachments/assets/a4d1a9c6-ef62-4fce-8b0a-3b0db820cef4" />
-
+For a rigorous follow-up, use a shared patient-separated train/validation/test split for every model; perform augmentation and SMOTE only inside the training folds; tune models and thresholds using validation data; evaluate once on an untouched common test set with accuracy, sensitivity, specificity, confidence intervals and confusion matrices. The original notebook is retained as academic work; this follow-up has not been rerun.
